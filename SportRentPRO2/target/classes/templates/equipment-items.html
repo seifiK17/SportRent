@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Kusy vybavení – SportRentPRO</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>body{background:#f0f2f5;} .card{border-radius:12px;border:none;}</style>
+</head>
+<body>
+<nav th:replace="~{layout-nav :: navbar}"></nav>
+<div class="container-fluid px-4">
+    <h4 class="mb-4">📦 Správa kusů vybavení</h4>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white"><strong>Přidat nový kus</strong></div>
+        <div class="card-body">
+            <form action="/save-equipment-item" method="post" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Sériové číslo</label>
+                    <input type="text" name="serialNumber" class="form-control" placeholder="SN-XXX-XXX" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Model vybavení</label>
+                    <select name="equipmentId" class="form-select" required>
+                        <option value="">– Vyber model –</option>
+                        <option th:each="e : ${equipmentList}" th:value="${e.id}" th:text="${e.modelName}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Pobočka</label>
+                    <select name="branchId" class="form-select">
+                        <option value="">– Bez pobočky –</option>
+                        <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">+ Přidat kus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white"><strong>Všechny kusy vybavení</strong>
+            <span class="badge bg-secondary ms-2" th:text="${#lists.size(equipmentItems)}">0</span>
+        </div>
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Sériové číslo</th><th>Model</th><th>Pobočka</th><th>Stav</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="ei : ${equipmentItems}">
+                <td th:text="${ei.id}">1</td>
+                <td><code th:text="${ei.serialNumber}">SN</code></td>
+                <td th:text="${ei.equipment != null ? ei.equipment.modelName : '-'}">Model</td>
+                <td th:text="${ei.branch != null ? ei.branch.name : '-'}">Pobočka</td>
+                <td>
+                    <span th:if="${ei.functional}" class="badge bg-success">✅ Dostupný</span>
+                    <span th:unless="${ei.functional}" class="badge bg-danger">🔴 Vypůjčen</span>
+                </td>
+                <td>
+                    <form th:action="@{/delete-equipment-item/{id}(id=${ei.id})}" method="post"
+                          onsubmit="return confirm('Smazat tento kus?')">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">🗑</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(equipmentItems)}">
+                <td colspan="6" class="text-center text-muted py-3">Žádné kusy vybavení</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

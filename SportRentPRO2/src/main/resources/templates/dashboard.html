@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>SportRentPRO – Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { background-color: #f0f2f5; }
+        .stat-card { border-left: 4px solid; border-radius: 12px; transition: transform .15s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-card.blue { border-color: #0d6efd; }
+        .stat-card.green { border-color: #198754; }
+        .stat-card.orange { border-color: #fd7e14; }
+        .stat-card.purple { border-color: #6f42c1; }
+        .card { border-radius: 12px; border: none; }
+        .badge-cat { font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+<nav th:replace="~{layout-nav :: navbar}"></nav>
+<div class="container-fluid px-4">
+    <h4 class="mb-4 text-secondary">📊 Přehled systému</h4>
+
+    <!-- Statistiky -->
+    <div class="row mb-4 g-3">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card blue shadow-sm p-3">
+                <div class="text-muted small">Vybavení (modely)</div>
+                <div class="fs-2 fw-bold text-primary" th:text="${equipmentCount}">0</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card green shadow-sm p-3">
+                <div class="text-muted small">Zákazníků</div>
+                <div class="fs-2 fw-bold text-success" th:text="${customerCount}">0</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card orange shadow-sm p-3">
+                <div class="text-muted small">Aktivních půjček</div>
+                <div class="fs-2 fw-bold text-warning" th:text="${rentalCount}">0</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card purple shadow-sm p-3">
+                <div class="text-muted small">Dostupných kusů</div>
+                <div class="fs-2 fw-bold text-purple" style="color:#6f42c1" th:text="${availableCount}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Vybavení -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom">
+                    <strong>🎿 Katalog vybavení</strong>
+                    <a href="/equipment" class="btn btn-primary btn-sm">+ Správa</a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Model</th><th>Cena/den</th><th>Kategorie</th><th>Popis</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${items}">
+                            <td class="fw-semibold" th:text="${item.modelName}">Název</td>
+                            <td><span class="badge bg-success" th:text="${item.pricePerDay} + ' Kč'">Cena</span></td>
+                            <td><span class="badge bg-secondary badge-cat" th:text="${item.category != null ? item.category.name : 'Bez kategorie'}">Kat</span></td>
+                            <td class="text-muted small" th:text="${item.description}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pobočky a recenze -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white border-bottom d-flex justify-content-between">
+                    <strong>🏢 Pobočky</strong>
+                    <a href="/branches" class="btn btn-outline-secondary btn-sm">Správa</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item" th:each="b : ${branches}">
+                        <div class="fw-semibold" th:text="${b.name}">Pobočka</div>
+                        <small class="text-muted" th:text="${b.city} + (${b.address} != null ? ', ' + ${b.address} : '')">Adresa</small>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom d-flex justify-content-between">
+                    <strong>⭐ Poslední recenze</strong>
+                    <a href="/reviews" class="btn btn-outline-secondary btn-sm">Všechny</a>
+                </div>
+                <div class="card-body p-2">
+                    <div th:each="rev : ${reviews}" class="border-bottom pb-2 mb-2">
+                        <span th:text="${'⭐'.repeat(rev.stars)}"></span>
+                        <span class="badge bg-light text-dark ms-1 small" th:text="${rev.equipment != null ? rev.equipment.modelName : ''}"></span>
+                        <p class="mb-0 small mt-1" th:text="${rev.comment}">Komentář</p>
+                        <small class="text-muted" th:if="${rev.customer != null}" th:text="${rev.customer.firstName} + ' ' + ${rev.customer.lastName}"></small>
+                    </div>
+                    <p th:if="${#lists.isEmpty(reviews)}" class="text-muted text-center small">Zatím žádné recenze</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
